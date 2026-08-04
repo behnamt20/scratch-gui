@@ -2,23 +2,42 @@ import {ScratchStorage} from 'scratch-storage';
 
 import defaultProject from './default-project';
 import log from './log';
-
-const runtimeBaseURL = typeof document !== 'undefined' &&
-    ((document.currentScript && document.currentScript.src) || document.baseURI);
-
-const getStaticFileURL = path => {
-    const relativeURL = `static/${path}`;
-    if (!runtimeBaseURL) {
-        return relativeURL;
-    }
-
-    return new URL(relativeURL, runtimeBaseURL).href;
-};
+import getStaticURL from './static-url';
 
 const getAssetFileName = asset => {
     const extension = `.${asset.dataFormat}`;
     return asset.assetId.endsWith(extension) ? asset.assetId : `${asset.assetId}${extension}`;
 };
+
+/**
+ * Load bundled assets on the main thread. scratch-storage normally tries its
+ * fetch worker first; a failed or stale worker request can remain pending and
+ * prevent the VM promise from settling. This helper runs before the web helper
+ * and deliberately bypasses the HTTP cache so a cached 404 cannot survive after
+ * assets are added to the local static directory.
+ */
+class OfflineAssetHelper {
+    constructor (storage) {
+        this.storage = storage;
+    }
+
+    load (assetType, assetId, dataFormat) {
+        if (assetType === this.storage.AssetType.Project) return null;
+
+        const url = getStaticURL(`assets/${getAssetFileName({assetId, dataFormat})}`);
+        return this.storage.scratchFetch.scratchFetch(url, {cache: 'no-store'})
+            .then(response => {
+                if (!response.ok) return Promise.reject(new Error(`HTTP ${response.status}: ${url}`));
+                return response.arrayBuffer();
+            })
+            .then(data => this.storage.createAsset(
+                assetType,
+                dataFormat,
+                new Uint8Array(data),
+                assetId
+            ));
+    }
+}
 
 /**
  * Wrapper for ScratchStorage which adds default web sources.
@@ -28,6 +47,7 @@ class Storage extends ScratchStorage {
     constructor () {
         super();
         this.cacheDefaultProject();
+        this.addHelper(new OfflineAssetHelper(this), 50);
     }
 
     addOfficialScratchWebStores () {
@@ -48,7 +68,7 @@ class Storage extends ScratchStorage {
         );
         this.addWebStore(
             [this.AssetType.Sound],
-            asset => getStaticFileURL(`extension-assets/scratch3_music/${getAssetFileName(asset)}`)
+            asset => getStaticURL(`extension-assets/scratch3_music/${getAssetFileName(asset)}`)
         );
     }
 
@@ -85,7 +105,7 @@ class Storage extends ScratchStorage {
     }
 
     getAssetGetConfig (asset) {
-        return getStaticFileURL(`assets/${getAssetFileName(asset)}`);
+        return getStaticURL(`assets/${getAssetFileName(asset)}`);
     }
 
     load (assetType, assetId, dataFormat) {
