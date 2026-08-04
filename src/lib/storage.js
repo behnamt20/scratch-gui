@@ -10,6 +10,36 @@ const getAssetFileName = asset => {
 };
 
 /**
+ * Load bundled assets on the main thread. scratch-storage normally tries its
+ * fetch worker first; a failed or stale worker request can remain pending and
+ * prevent the VM promise from settling. This helper runs before the web helper
+ * and deliberately bypasses the HTTP cache so a cached 404 cannot survive after
+ * assets are added to the local static directory.
+ */
+class OfflineAssetHelper {
+    constructor (storage) {
+        this.storage = storage;
+    }
+
+    load (assetType, assetId, dataFormat) {
+        if (assetType === this.storage.AssetType.Project) return null;
+
+        const url = getStaticURL(`assets/${getAssetFileName({assetId, dataFormat})}`);
+        return this.storage.scratchFetch.scratchFetch(url, {cache: 'no-store'})
+            .then(response => {
+                if (!response.ok) return Promise.reject(new Error(`HTTP ${response.status}: ${url}`));
+                return response.arrayBuffer();
+            })
+            .then(data => this.storage.createAsset(
+                assetType,
+                dataFormat,
+                new Uint8Array(data),
+                assetId
+            ));
+    }
+}
+
+/**
  * Wrapper for ScratchStorage which adds default web sources.
  * @todo make this more configurable
  */
@@ -17,6 +47,7 @@ class Storage extends ScratchStorage {
     constructor () {
         super();
         this.cacheDefaultProject();
+        this.addHelper(new OfflineAssetHelper(this), 50);
     }
 
     addOfficialScratchWebStores () {
