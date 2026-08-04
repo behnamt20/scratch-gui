@@ -2,18 +2,7 @@ import {ScratchStorage} from 'scratch-storage';
 
 import defaultProject from './default-project';
 import log from './log';
-
-const runtimeBaseURL = typeof document !== 'undefined' &&
-    ((document.currentScript && document.currentScript.src) || document.baseURI);
-
-const getStaticFileURL = path => {
-    const relativeURL = `static/${path}`;
-    if (!runtimeBaseURL) {
-        return relativeURL;
-    }
-
-    return new URL(relativeURL, runtimeBaseURL).href;
-};
+import getStaticURL from './static-url';
 
 const getAssetFileName = asset => {
     const extension = `.${asset.dataFormat}`;
@@ -48,7 +37,7 @@ class Storage extends ScratchStorage {
         );
         this.addWebStore(
             [this.AssetType.Sound],
-            asset => getStaticFileURL(`extension-assets/scratch3_music/${getAssetFileName(asset)}`)
+            asset => getStaticURL(`extension-assets/scratch3_music/${getAssetFileName(asset)}`)
         );
     }
 
@@ -85,7 +74,7 @@ class Storage extends ScratchStorage {
     }
 
     getAssetGetConfig (asset) {
-        return getStaticFileURL(`assets/${getAssetFileName(asset)}`);
+        return getStaticURL(`assets/${getAssetFileName(asset)}`);
     }
 
     load (assetType, assetId, dataFormat) {
