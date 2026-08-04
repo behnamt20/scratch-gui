@@ -12,6 +12,7 @@ import soundIconRtl from '../components/library-item/lib-icon--sound-rtl.svg';
 
 import soundLibraryContent from '../lib/libraries/sounds.json';
 import soundTags from '../lib/libraries/sound-tags';
+import log from '../lib/log';
 
 import {connect} from 'react-redux';
 
@@ -108,7 +109,11 @@ class SoundLibrary extends React.PureComponent {
 
         // Save the promise so code to stop the sound may queue the stop
         // instruction after the play instruction.
-        this.playingSoundPromise = vm.runtime.storage.load(vm.runtime.storage.AssetType.Sound, md5)
+        this.playingSoundPromise = vm.runtime.storage.load(
+            vm.runtime.storage.AssetType.Sound,
+            md5,
+            idParts[1]
+        )
             .then(soundAsset => {
                 if (soundAsset) {
                     const sound = {
@@ -132,6 +137,9 @@ class SoundLibrary extends React.PureComponent {
                             return soundPlayer;
                         });
                 }
+            })
+            .catch(error => {
+                log.error(`Failed to preview sound "${soundItem.name}" (${md5ext})`, error);
             });
     }
     handleItemMouseLeave () {
@@ -147,7 +155,10 @@ class SoundLibrary extends React.PureComponent {
         };
         this.props.vm.addSound(vmSound).then(() => {
             this.props.onNewSound();
-        });
+        })
+            .catch(error => {
+                log.error(`Failed to add sound "${soundItem.name}" (${soundItem._md5})`, error);
+            });
     }
     render () {
         // @todo need to use this hack to avoid library using md5 for image

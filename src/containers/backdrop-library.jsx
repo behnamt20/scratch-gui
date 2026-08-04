@@ -6,6 +6,7 @@ import VM from 'scratch-vm';
 
 import backdropLibraryContent from '../lib/libraries/backdrops.json';
 import backdropTags from '../lib/libraries/backdrop-tags';
+import log from '../lib/log';
 import LibraryComponent from '../components/library/library.jsx';
 
 const messages = defineMessages({
@@ -33,7 +34,10 @@ class BackdropLibrary extends React.Component {
             skinId: null
         };
         // Do not switch to stage, just add the backdrop
-        this.props.vm.addBackdrop(item.md5ext, vmBackdrop);
+        this.props.vm.addBackdrop(item.md5ext, vmBackdrop)
+            .catch(error => {
+                log.error(`Failed to add backdrop "${item.name}" (${item.md5ext})`, error);
+            });
     }
     render () {
         return (

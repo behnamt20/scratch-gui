@@ -5,6 +5,7 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import VM from 'scratch-vm';
 
 import costumeLibraryContent from '../lib/libraries/costumes.json';
+import log from '../lib/log';
 import spriteTags from '../lib/libraries/sprite-tags';
 import LibraryComponent from '../components/library/library.jsx';
 
@@ -32,7 +33,10 @@ class CostumeLibrary extends React.PureComponent {
             bitmapResolution: item.bitmapResolution,
             skinId: null
         };
-        this.props.vm.addCostumeFromLibrary(item.md5ext, vmCostume);
+        this.props.vm.addCostumeFromLibrary(item.md5ext, vmCostume)
+            .catch(error => {
+                log.error(`Failed to add costume "${item.name}" (${item.md5ext})`, error);
+            });
     }
     render () {
         return (

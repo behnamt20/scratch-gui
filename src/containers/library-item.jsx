@@ -5,6 +5,18 @@ import {injectIntl} from 'react-intl';
 
 import LibraryItemComponent from '../components/library-item/library-item.jsx';
 
+const runtimeBaseURL = typeof document !== 'undefined' &&
+    ((document.currentScript && document.currentScript.src) || document.baseURI);
+
+const getAssetIconURL = iconMd5 => {
+    const relativeURL = `static/assets/${iconMd5}`;
+    if (!runtimeBaseURL) {
+        return relativeURL;
+    }
+
+    return new URL(relativeURL, runtimeBaseURL).href;
+};
+
 class LibraryItem extends React.PureComponent {
     constructor (props) {
         super(props);
@@ -105,9 +117,8 @@ class LibraryItem extends React.PureComponent {
     }
     render () {
         const iconMd5 = this.curIconMd5();
-        const iconURL = iconMd5 ?
-            `https://cdn.assets.scratch.mit.edu/internalapi/asset/${iconMd5}/get/` :
-            this.props.iconRawURL;
+        const iconURL = iconMd5 ? getAssetIconURL(iconMd5) : this.props.iconRawURL;
+
         return (
             <LibraryItemComponent
                 bluetoothRequired={this.props.bluetoothRequired}
@@ -157,7 +168,10 @@ LibraryItem.propTypes = {
             md5ext: PropTypes.string // 3.0 library format
         })
     ),
-    id: PropTypes.number.isRequired,
+    id: PropTypes.oneOfType([
+        PropTypes.number,
+        PropTypes.string
+    ]).isRequired,
     insetIconURL: PropTypes.string,
     internetConnectionRequired: PropTypes.bool,
     isPlaying: PropTypes.bool,

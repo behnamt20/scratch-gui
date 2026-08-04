@@ -1,6 +1,24 @@
 import {ScratchStorage} from 'scratch-storage';
 
 import defaultProject from './default-project';
+import log from './log';
+
+const runtimeBaseURL = typeof document !== 'undefined' &&
+    ((document.currentScript && document.currentScript.src) || document.baseURI);
+
+const getStaticFileURL = path => {
+    const relativeURL = `static/${path}`;
+    if (!runtimeBaseURL) {
+        return relativeURL;
+    }
+
+    return new URL(relativeURL, runtimeBaseURL).href;
+};
+
+const getAssetFileName = asset => {
+    const extension = `.${asset.dataFormat}`;
+    return asset.assetId.endsWith(extension) ? asset.assetId : `${asset.assetId}${extension}`;
+};
 
 /**
  * Wrapper for ScratchStorage which adds default web sources.
@@ -11,6 +29,7 @@ class Storage extends ScratchStorage {
         super();
         this.cacheDefaultProject();
     }
+
     addOfficialScratchWebStores () {
         this.addWebStore(
             [this.AssetType.Project],
@@ -29,38 +48,75 @@ class Storage extends ScratchStorage {
         );
         this.addWebStore(
             [this.AssetType.Sound],
-            asset => `static/extension-assets/scratch3_music/${asset.assetId}.${asset.dataFormat}`
+            asset => getStaticFileURL(`extension-assets/scratch3_music/${getAssetFileName(asset)}`)
         );
     }
+
     setProjectHost (projectHost) {
         this.projectHost = projectHost;
     }
+
     setProjectToken (projectToken) {
         this.projectToken = projectToken;
     }
+
     getProjectGetConfig (projectAsset) {
         const path = `${this.projectHost}/${projectAsset.assetId}`;
         const qs = this.projectToken ? `?token=${this.projectToken}` : '';
         return path + qs;
     }
+
     getProjectCreateConfig () {
         return {
             url: `${this.projectHost}/`,
             withCredentials: true
         };
     }
+
     getProjectUpdateConfig (projectAsset) {
         return {
             url: `${this.projectHost}/${projectAsset.assetId}`,
             withCredentials: true
         };
     }
+
     setAssetHost (assetHost) {
         this.assetHost = assetHost;
     }
+
     getAssetGetConfig (asset) {
-        return `${this.assetHost}/internalapi/asset/${asset.assetId}.${asset.dataFormat}/get/`;
+        return getStaticFileURL(`assets/${getAssetFileName(asset)}`);
     }
+
+    load (assetType, assetId, dataFormat) {
+        const format = dataFormat || assetType.runtimeFormat;
+        const assetURL = assetType === this.AssetType.Project ? null : this.getAssetGetConfig({
+            assetId,
+            dataFormat: format
+        });
+
+        return super.load(assetType, assetId, dataFormat)
+            .then(asset => {
+                if (!asset && assetURL) {
+                    log.error(
+                        `Offline asset was not found: type=${assetType.name}, id=${assetId}, ` +
+                        `format=${format}, url=${assetURL}`
+                    );
+                }
+                return asset;
+            })
+            .catch(error => {
+                if (assetURL) {
+                    log.error(
+                        `Offline asset failed to load: type=${assetType.name}, id=${assetId}, ` +
+                        `format=${format}, url=${assetURL}`,
+                        error
+                    );
+                }
+                return Promise.reject(error);
+            });
+    }
+
     getAssetCreateConfig (asset) {
         return {
             // There is no such thing as updating assets, but storage assumes it
@@ -72,10 +128,12 @@ class Storage extends ScratchStorage {
             withCredentials: true
         };
     }
+
     setTranslatorFunction (translator) {
         this.translator = translator;
         this.cacheDefaultProject();
     }
+
     cacheDefaultProject () {
         const defaultProjectAssets = defaultProject(this.translator);
         defaultProjectAssets.forEach(asset => this.builtinHelper._store(

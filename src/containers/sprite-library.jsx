@@ -5,6 +5,7 @@ import {injectIntl, intlShape, defineMessages} from 'react-intl';
 import VM from 'scratch-vm';
 
 import spriteLibraryContent from '../lib/libraries/sprites.json';
+import log from '../lib/log';
 import randomizeSpritePosition from '../lib/randomize-sprite-position';
 import spriteTags from '../lib/libraries/sprite-tags';
 
@@ -28,9 +29,26 @@ class SpriteLibrary extends React.PureComponent {
     handleItemSelect (item) {
         // Randomize position of library sprite
         randomizeSpritePosition(item);
-        this.props.vm.addSprite(JSON.stringify(item)).then(() => {
-            this.props.onActivateBlocksTab();
-        });
+        const spriteName = item && item.name ? item.name : 'unknown';
+        const spriteData = JSON.stringify(item);
+        const timeoutId = setTimeout(() => {
+            log.error(
+                `Adding sprite "${spriteName}" is still pending after 10 seconds. ` +
+                'Check the Network tab for pending static/assets requests.'
+            );
+        }, 10000);
+
+        log.info(`Adding sprite "${spriteName}" from the offline library`);
+        this.props.vm.addSprite(spriteData)
+            .then(() => {
+                clearTimeout(timeoutId);
+                log.info(`Added sprite "${spriteName}" from the offline library`);
+                this.props.onActivateBlocksTab();
+            })
+            .catch(error => {
+                clearTimeout(timeoutId);
+                log.error(`Failed to add sprite "${spriteName}"`, error);
+            });
     }
     render () {
         return (
