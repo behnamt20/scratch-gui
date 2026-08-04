@@ -119,7 +119,6 @@ const GUIComponent = props => {
         onTelemetryModalCancel,
         onTelemetryModalOptIn,
         onTelemetryModalOptOut,
-        showComingSoon,
         soundsTabVisible,
         stageSizeMode,
         targetIsStage,
@@ -238,7 +237,6 @@ const GUIComponent = props => {
                     isTotallyNormal={isTotallyNormal}
                     logo={logo}
                     renderLogin={renderLogin}
-                    showComingSoon={showComingSoon}
                     onClickAbout={onClickAbout}
                     onClickAccountNav={onClickAccountNav}
                     onClickLogo={onClickLogo}
@@ -438,7 +436,6 @@ GUIComponent.propTypes = {
     onTelemetryModalOptOut: PropTypes.func,
     onToggleLoginOpen: PropTypes.func,
     renderLogin: PropTypes.func,
-    showComingSoon: PropTypes.bool,
     soundsTabVisible: PropTypes.bool,
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     targetIsStage: PropTypes.bool,
@@ -467,7 +464,6 @@ GUIComponent.defaultProps = {
     isShared: false,
     isTotallyNormal: false,
     loading: false,
-    showComingSoon: false,
     stageSizeMode: STAGE_SIZE_MODES.large
 };
 

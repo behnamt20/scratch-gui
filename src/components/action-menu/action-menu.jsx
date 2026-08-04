@@ -141,18 +141,16 @@ class ActionMenu extends React.Component {
                 />
                 <div className={styles.moreButtonsOuter}>
                     <div className={styles.moreButtons}>
-                        {(moreButtons || []).map(({img, title, onClick: handleClick,
+                        {(moreButtons || []).filter(({onClick: handleClick}) => handleClick).map(({
+                            img, title, onClick: handleClick,
                             fileAccept, fileChange, fileInput, fileMultiple}, keyId) => {
-                            const isComingSoon = !handleClick;
                             const hasFileInput = fileInput;
                             const tooltipId = `${this.mainTooltipId}-${title}`;
                             return (
                                 <div key={`${tooltipId}-${keyId}`}>
                                     <button
                                         aria-label={title}
-                                        className={classNames(styles.button, styles.moreButton, {
-                                            [styles.comingSoon]: isComingSoon
-                                        })}
+                                        className={classNames(styles.button, styles.moreButton)}
                                         data-for={tooltipId}
                                         data-tip={title}
                                         onClick={hasFileInput ? handleClick : this.clickDelayer(handleClick)}
@@ -173,9 +171,7 @@ class ActionMenu extends React.Component {
                                             />) : null}
                                     </button>
                                     <ReactTooltip
-                                        className={classNames(styles.tooltip, {
-                                            [styles.comingSoonTooltip]: isComingSoon
-                                        })}
+                                        className={styles.tooltip}
                                         effect="solid"
                                         id={tooltipId}
                                         place={tooltipPlace || 'left'}
@@ -196,7 +192,7 @@ ActionMenu.propTypes = {
     moreButtons: PropTypes.arrayOf(PropTypes.shape({
         img: PropTypes.string,
         title: PropTypes.node.isRequired,
-        onClick: PropTypes.func, // Optional, "coming soon" if no callback provided
+        onClick: PropTypes.func, // Items without a callback are not displayed
         fileAccept: PropTypes.string, // Optional, only for file upload
         fileChange: PropTypes.func, // Optional, only for file upload
         fileInput: PropTypes.func, // Optional, only for file upload

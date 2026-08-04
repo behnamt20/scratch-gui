@@ -216,6 +216,8 @@ class Backpack extends React.Component {
         this.getContents();
     }
     render () {
+        if (!this.props.host) return null;
+
         return (
             <DroppableBackpack
                 blockDragOver={this.state.blockDragOverBackpack}
@@ -229,7 +231,7 @@ class Backpack extends React.Component {
                 onMore={this.handleMore}
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
-                onToggle={this.props.host ? this.handleToggle : null}
+                onToggle={this.handleToggle}
             />
         );
     }
