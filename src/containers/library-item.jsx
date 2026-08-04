@@ -4,18 +4,7 @@ import React from 'react';
 import {injectIntl} from 'react-intl';
 
 import LibraryItemComponent from '../components/library-item/library-item.jsx';
-
-const runtimeBaseURL = typeof document !== 'undefined' &&
-    ((document.currentScript && document.currentScript.src) || document.baseURI);
-
-const getAssetIconURL = iconMd5 => {
-    const relativeURL = `static/assets/${iconMd5}`;
-    if (!runtimeBaseURL) {
-        return relativeURL;
-    }
-
-    return new URL(relativeURL, runtimeBaseURL).href;
-};
+import getStaticURL from '../lib/static-url';
 
 class LibraryItem extends React.PureComponent {
     constructor (props) {
@@ -117,7 +106,7 @@ class LibraryItem extends React.PureComponent {
     }
     render () {
         const iconMd5 = this.curIconMd5();
-        const iconURL = iconMd5 ? getAssetIconURL(iconMd5) : this.props.iconRawURL;
+        const iconURL = iconMd5 ? getStaticURL(`assets/${iconMd5}`) : this.props.iconRawURL;
 
         return (
             <LibraryItemComponent
