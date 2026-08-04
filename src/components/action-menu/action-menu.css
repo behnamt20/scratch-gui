@@ -37,10 +37,6 @@ button::-moz-focus-inner {
     padding: inherit;
 }
 
-.button.coming-soon:hover {
-    background: $data-primary;
-}
-
 .main-button {
     border-radius: 100%;
     width: $main-button-size;
@@ -123,14 +119,9 @@ button::-moz-focus-inner {
     height: calc($more-button-size - 1rem);
 }
 
-.coming-soon .more-icon {
-    opacity: 0.5;
-}
-
 /*
-    @todo needs to be refactored with coming soon tooltip overrides.
-    The "!important"s are for the same reason as with coming soon, the library
-    is not very easy to style.
+    The "!important"s are needed because the tooltip library is not very easy
+    to style.
 */
 .tooltip {
     background-color: $extensions-primary !important;
@@ -142,14 +133,6 @@ button::-moz-focus-inner {
 
 .tooltip:after {
     background-color: $extensions-primary;
-}
-
-.coming-soon-tooltip {
-    background-color: $data-primary !important;
-}
-
-.coming-soon-tooltip:after {
-    background-color: $data-primary !important;
 }
 
 .tooltip {
