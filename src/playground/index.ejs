@@ -12,7 +12,14 @@
     <!-- End Google Tag Manager -->
     <% } %>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--
+      The editor has a 1024px minimum layout width. Using that width as the
+      mobile layout viewport makes landscape browsers fit the complete editor
+      to the screen instead of rendering a clipped, horizontally scrollable
+      desktop canvas. Disabling user scaling also prevents pinch and input
+      focus zoom from changing that fitted view.
+    -->
+    <meta name="viewport" content="width=1024, user-scalable=no">
     <meta name="google" value="notranslate">
     <link rel="shortcut icon" href="static/favicon.ico">
     <title><%= htmlWebpackPlugin.options.title %></title>
